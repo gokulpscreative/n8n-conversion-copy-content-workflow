@@ -2,7 +2,11 @@
 
 An n8n automation that turns a short brand brief into a conversion-focused messaging strategy and a set of ready-to-use social media content ideas, saved straight into a Google Sheet.
 
-![Workflow diagram](workflow-diagram.png)
+## Workflow overview
+![Workflow canvas](n8n-canvas-diagram.png)
+
+## Original build in n8n
+![Workflow in n8n](n8n-screenshot.png)
 
 ## What it does
 1. **Brief form:** a simple form collects the product or offer, target audience, conversion goal, customer objections, brand voice, verified claims, and supporting evidence.
