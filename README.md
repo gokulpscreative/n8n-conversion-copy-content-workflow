@@ -2,8 +2,8 @@
 
 An n8n automation that turns a short brand brief into a conversion-focused messaging strategy and a set of ready-to-use social media content ideas, saved straight into a Google Sheet.
 
-## Workflow overview
-![Workflow canvas](n8n-canvas-diagram.png)
+## Quick overview
+![Workflow overview](workflow-diagram.png)
 
 ## Original build in n8n
 ![Workflow in n8n](n8n-screenshot.png)
