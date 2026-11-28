@@ -1,0 +1,328 @@
+{
+  "name": "AI Conversion Copy & Content Ideas Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Conversion Copy & CRO Brief",
+        "formDescription": "Turn a product brief into conversion-focused messaging, verified claims, and A/B testing hypotheses.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Product / Offer",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Audience",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Primary Conversion Goal",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Customer Objections",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Brand Voice",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Verified Product Claims",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Supporting Evidence / Sources"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "147fd24c-d516-475a-b2f7-b106c5734a82",
+      "name": "On form submission"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ \"You are a senior conversion copywriter and CRO strategist working on Example Brand, a Levantine cuisine brand.\\n\\nAnalyze the following brief and create a strategic messaging analysis.\\n\\nBRAND BRIEF:\\n\" + JSON.stringify($json, null, 2) + \"\\n\\nYOUR TASK:\\n\\n1. CUSTOMER ANALYSIS: Identify the target audience, motivations, pain points, and barriers to trying Levantine cuisine.\\n\\n2. CUSTOMER OBJECTIONS: Analyze the concerns customers have and explain how marketing can address them.\\n\\n3. VALUE PROPOSITION: Develop a clear, compelling value proposition based only on the supplied information.\\n\\n4. MESSAGING ANGLES: Suggest 5 distinct messaging angles that could encourage customers to visit Example Brand and try Levantine food.\\n\\n5. CONTENT IDEAS: Suggest 5 social media content concepts based on these insights.\\n\\n6. CONVERSION STRATEGY: Recommend practical ways to turn audience interest into restaurant visits.\\n\\n7. A/B TESTING HYPOTHESES: Suggest 3 testable hypotheses for improving conversion.\\n\\nIMPORTANT RULES:\\n- Respect Example Brand's supplied brand voice.\\n- Use only verified product claims from the brief.\\n- Do not invent facts, offers, prices, or customer testimonials.\\n- Keep the recommendations practical, specific, and actionable.\\n- Clearly distinguish assumptions from verified information.\" }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        608,
+        0
+      ],
+      "id": "44830cf8-7db9-4b92-894d-7c2a81a52ee3",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        208
+      ],
+      "id": "a52e03b0-76ae-4ec7-a5f8-287c7b3812dc",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"customer_analysis\": {\n    \"target_audience\": \"\",\n    \"motivations\": [],\n    \"barriers\": [],\n    \"mindset\": \"\"\n  },\n  \"customer_objections\": [\n    {\n      \"objection\": \"\",\n      \"marketing_remedy\": \"\"\n    }\n  ],\n  \"value_proposition\": \"\",\n  \"messaging_angles\": [\n    {\n      \"angle\": \"\",\n      \"message\": \"\"\n    }\n  ],\n  \"content_ideas\": [\n    {\n      \"format\": \"\",\n      \"idea\": \"\",\n      \"hook\": \"\",\n      \"cta\": \"\"\n    }\n  ],\n  \"conversion_strategy\": {\n    \"primary_cta\": \"\",\n    \"conversion_approach\": \"\"\n  },\n  \"ab_tests\": [\n    {\n      \"variable\": \"\",\n      \"version_a\": \"\",\n      \"version_b\": \"\",\n      \"hypothesis\": \"\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        208
+      ],
+      "id": "ff52c1cf-3a87-4b68-913c-e3c0cf4db10a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the senior social media content strategist for Example Brand, a Levantine cuisine brand in India.\n\nYou have received a strategic customer analysis from the previous AI step.\n\nHere is the strategic analysis:\n{{ JSON.stringify($json.output) }}\n\nYour job is to turn that strategy into a practical social media content calendar.\n\nCreate 5 strong content ideas for Example Brand.\n\nUse the strategic analysis as your foundation. The ideas should:\n- Make Levantine cuisine less intimidating for Indian audiences.\n- Build curiosity about unfamiliar Levantine food.\n- Encourage people to visit Example Brand.\n- Reflect Example Brand's culture, sharing, hospitality and authentic Levantine positioning.\n- Avoid generic food content.\n- Be specific enough for a designer/copywriter to execute.\n\nFor each content idea, provide:\n\n1. Content Pillar (must be exactly one of the four pillars listed below)\n2. Content Idea / Title\n3. Creative Brief\n4. Format (must be exactly one of: Reel, Static, Carousel)\n5. Suggested Caption (under 300 characters, one line break at most)\n6. Visual Direction\n7. Suggested Hashtags\n\nContent pillars (copy the wording exactly, do not create any other pillar names):\n- Discover & Explore Levantine Foods — Education\n- Levant Meets India & Indian Occasions\n- The Levantine Culture & Stories Behind the Food\n- Brand Experience — Brand Positioning\n\nSpread the 5 ideas across different pillars instead of repeating one. Use a mix of formats.\n\nReturn ONLY a valid JSON array.\n\nExample structure:\n\n[\n  {\n    \"content_pillar\": \"Discover & Explore Levantine Foods — Education\",\n    \"content_idea\": \"Falafel: The Levantine Classic You Should Know\",\n    \"creative_brief\": \"Introduce falafel to people who are unfamiliar with Levantine cuisine...\",\n    \"format\": \"Carousel\",\n    \"suggested_caption\": \"....\",\n    \"visual_direction\": \"....\",\n    \"suggested_hashtags\": \"#ExampleBrand #LevantineFood\"\n  }\n]\n\nDo not add explanations outside the JSON array.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        976,
+        0
+      ],
+      "id": "e135d04f-b962-4e51-b762-70e37dc193db",
+      "name": "Basic LLM Chain1",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        208
+      ],
+      "id": "ced521ea-4880-4d51-adfb-4694cce661c3",
+      "name": "Google Gemini Chat Model1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nlet data = raw.output ?? raw.text ?? raw;\n\n// If the AI returned JSON as text, clean it and parse it\nif (typeof data === 'string') {\n  data = data.replace(/```json|```/g, '').trim();\n  data = JSON.parse(data);\n}\n\n// Find the list of ideas whether it's an array, {ideas: [...]}, or another key\nconst ideas = Array.isArray(data)\n  ? data\n  : (data.ideas || Object.values(data).find(Array.isArray) || []);\n\n// One item per idea; turn any list (like hashtags) into comma-separated text\nreturn ideas.map(idea => {\n  const row = {};\n  for (const [key, value] of Object.entries(idea)) {\n    row[key] = Array.isArray(value) ? value.join(', ') : value;\n  }\n  return { json: row };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "d55a3ea8-b8ee-4bbb-b081-7854792626b4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "content_pillar",
+              "displayName": "content_pillar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "content_idea",
+              "displayName": "content_idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "creative_brief",
+              "displayName": "creative_brief",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "format",
+              "displayName": "format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "suggested_caption",
+              "displayName": "suggested_caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "visual_direction",
+              "displayName": "visual_direction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "suggested_hashtags",
+              "displayName": "suggested_hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "7f9b8d20-2678-46e5-9d67-c30192ecceee",
+      "name": "Append row in sheet"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "triggerCount": 0
+}
